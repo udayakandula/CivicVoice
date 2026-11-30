@@ -1,0 +1,62 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      CLIENT_ORIGIN: http://localhost:3000,http://127.0.0.1:3000
+      MONGODB_URI: mongodb://mongo:27017/civicvoice
+      USE_MEMORY_DB: "false"
+      AUTO_SEED_DEMO: "${AUTO_SEED_DEMO:-true}"
+      JWT_SECRET: ${JWT_SECRET:-change-this-strong-production-secret}
+      COOKIE_SECRET: ${COOKIE_SECRET:-change-this-cookie-secret}
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      CSRF_ENABLED: "true"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SPEECH_PROVIDER: ${SPEECH_PROVIDER:-none}
+      GOOGLE_SPEECH_API_KEY: ${GOOGLE_SPEECH_API_KEY:-}
+      UPLOAD_PROVIDER: ${UPLOAD_PROVIDER:-local}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+    ports:
+      - "5000:5000"
+    volumes:
+      - server_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  client:
+    build: ./client
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  mongo_data:
+  server_uploads:

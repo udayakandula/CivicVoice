@@ -1,0 +1,22 @@
+{
+  "name": "civicvoice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CivicVoice — Multilingual voice-first civic services web application for India",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "build:client": "npm --prefix client run build",
+    "lint:server": "npm --prefix server run lint",
+    "lint:client": "npm --prefix client run lint"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "downloadDir": "server/.cache/mongodb-binaries",
+      "preferGlobalPath": false
+    }
+  }
+}

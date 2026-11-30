@@ -1,0 +1,30 @@
+# Dependencies & build
+node_modules/
+dist/
+build/
+.vite/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs & uploads
+*.log
+npm-debug.log*
+server/uploads/*
+!server/uploads/.gitkeep
+.cache/
+server/.cache/
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+.nyc_output/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
